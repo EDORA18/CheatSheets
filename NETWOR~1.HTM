@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Network &amp; Admin Command Reference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 12px;
+    background: #0f1117;
+    color: #e2e8f0;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  /* ── TAB BAR ─────────────────────────────────────────── */
+  .tab-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 16px 0;
+    border-bottom: 2px solid #1e2233;
+    background: #0b0d14;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tab-bar-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-right: 12px;
+    white-space: nowrap;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 8px 18px 10px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin-bottom: -2px;
+  }
+  .tab-btn:hover { color: #cbd5e1; }
+  .tab-btn.active-voss  { color: #fb923c; border-bottom-color: #fb923c; }
+  .tab-btn.active-cisco { color: #60a5fa; border-bottom-color: #60a5fa; }
+  .tab-btn.active-ps    { color: #86efac; border-bottom-color: #86efac; }
+
+  /* ── TAB PANELS ──────────────────────────────────────── */
+  .tab-panel { display: none; padding: 16px; }
+  .tab-panel.active { display: block; }
+
+  /* ── SECTION HEADER ──────────────────────────────────── */
+  .sheet-title {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .sheet-subtitle {
+    text-align: center;
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── GRID ────────────────────────────────────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  /* ── CARDS ───────────────────────────────────────────── */
+  .card {
+    background: #1e2233;
+    border-radius: 8px;
+    border-top: 3px solid var(--accent);
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 6px 10px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+  td {
+    padding: 4px 10px;
+    vertical-align: top;
+    border-bottom: 1px solid #ffffff0d;
+    line-height: 1.5;
+  }
+  td:last-child { color: #94a3b8; font-size: 11px; }
+  td:first-child {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    white-space: nowrap;
+    padding-right: 8px;
+    width: 56%;
+  }
+  .section-row td {
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-bottom: none;
+  }
+  .note {
+    font-size: 10px;
+    color: #475569;
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  /* ── CODE TEXT COLOR PER SHEET ───────────────────────── */
+  #tab-voss  td:first-child { color: #7dd3fc; }
+  #tab-cisco td:first-child { color: #7dd3fc; }
+  #tab-ps    td:first-child { color: #86efac; }
+
+  /* ── ACCENT COLORS — VOSS ────────────────────────────── */
+  .v-nav    { --accent: #2563eb; }
+  .v-iface  { --accent: #7c3aed; }
+  .v-vlan   { --accent: #0891b2; }
+  .v-fabric { --accent: #b45309; }
+  .v-mlt    { --accent: #4f7942; }
+  .v-vrf    { --accent: #9333ea; }
+  .v-ospf   { --accent: #be185d; }
+  .v-bgp    { --accent: #dc2626; }
+  .v-ip     { --accent: #0f766e; }
+  .v-diag   { --accent: #d97706; }
+  .v-sec    { --accent: #1d4ed8; }
+  .v-mgmt   { --accent: #065f46; }
+
+  /* ── ACCENT COLORS — CISCO ───────────────────────────── */
+  .c-nav    { --accent: #2563eb; }
+  .c-iface  { --accent: #7c3aed; }
+  .c-vlan   { --accent: #0891b2; }
+  .c-stp    { --accent: #0f766e; }
+  .c-ospf   { --accent: #be185d; }
+  .c-bgp    { --accent: #dc2626; }
+  .c-eigrp  { --accent: #b45309; }
+  .c-ip     { --accent: #6d28d9; }
+  .c-acl    { --accent: #4f7942; }
+  .c-nat    { --accent: #0e7490; }
+  .c-sec    { --accent: #1d4ed8; }
+  .c-mgmt   { --accent: #065f46; }
+
+  /* ── ACCENT COLORS — POWERSHELL ──────────────────────── */
+  .p-basic   { --accent: #2563eb; }
+  .p-vars    { --accent: #7c3aed; }
+  .p-ops     { --accent: #0891b2; }
+  .p-strings { --accent: #065f46; }
+  .p-arrays  { --accent: #b45309; }
+  .p-hash    { --accent: #0f766e; }
+  .p-flow    { --accent: #be185d; }
+  .p-funcs   { --accent: #9333ea; }
+  .p-files   { --accent: #1d4ed8; }
+  .p-pipe    { --accent: #3d7a35; }
+  .p-error   { --accent: #dc2626; }
+  .p-remote  { --accent: #d97706; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     TAB BAR
+     ══════════════════════════════════════════════════════════ -->
+<div class="tab-bar">
+  <span class="tab-bar-title">CLI Ref</span>
+  <button class="tab-btn active-voss"  onclick="showTab('voss',  this)">Extreme VOSS</button>
+  <button class="tab-btn"              onclick="showTab('cisco', this)">Cisco IOS / IOS-XE</button>
+  <button class="tab-btn"              onclick="showTab('ps',    this)">PowerShell</button>
+</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-voss','active-cisco','active-ps'));
+  document.getElementById('tab-' + id).classList.add('active');
+  var cls = id === 'voss' ? 'active-voss' : id === 'cisco' ? 'active-cisco' : 'active-ps';
+  btn.classList.add(cls);
+}
+// activate first tab on load
+document.querySelector('.tab-btn').click();
+</script>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TAB 1 — VOSS
+     ══════════════════════════════════════════════════════════ -->
+<div id="tab-voss" class="tab-panel">
+  <div class="sheet-title">Extreme Fabric / VOSS Command Reference</div>
+  <div class="sheet-subtitle">ERS / VSP Series &nbsp;|&nbsp; VOSS CLI &nbsp;|&nbsp; Fabric Connect (SPB)</div>
+  <div class="grid">
+
+    <!-- NAVIGATION -->
+    <div class="card v-nav">
+      <div class="card-header">Navigation &amp; Basics</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Mode Access</td></tr>
+        <tr><td>enable</td><td>Enter privileged EXEC mode</td></tr>
+        <tr><td>configure terminal</td><td>Enter global config mode</td></tr>
+        <tr><td>exit</td><td>Exit current mode one level</td></tr>
+        <tr><td>end</td><td>Return to privileged EXEC</td></tr>
+        <tr class="section-row"><td colspan="2">System</td></tr>
+        <tr><td>show sys-info</td><td>System summary info</td></tr>
+        <tr><td>show running-config</td><td>Full running config</td></tr>
+        <tr><td>show running-config module &lt;mod&gt;</td><td>Config for specific module</td></tr>
+        <tr><td>save config</td><td>Save running config</td></tr>
+        <tr><td>show boot config flags</td><td>Boot flags / next boot mode</td></tr>
+        <tr><td>show tech</td><td>Full tech-support snapshot</td></tr>
+        <tr><td>show version</td><td>Software/hardware version</td></tr>
+        <tr><td>reload</td><td>Reload the switch</td></tr>
+        <tr><td>show cpu</td><td>CPU utilization</td></tr>
+        <tr><td>show memory</td><td>Memory utilization</td></tr>
+      </table>
+    </div>
+
+    <!-- INTERFACES -->
+    <div class="card v-iface">
+      <div class="card-header">Interfaces</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Configuration</td></tr>
+        <tr><td>interface gigabitEthernet &lt;slot/port&gt;</td><td>Enter GigE interface mode</td></tr>
+        <tr><td>interface 25GigabitEthernet &lt;slot/port&gt;</td><td>Enter 25G interface mode</td></tr>
+        <tr><td>interface 100GigabitEthernet &lt;slot/port&gt;</td><td>Enter 100G interface mode</td></tr>
+        <tr><td>no shutdown</td><td>Enable (bring up) interface</td></tr>
+        <tr><td>shutdown</td><td>Disable interface</td></tr>
+        <tr><td>speed &lt;10|100|1000|auto&gt;</td><td>Set interface speed</td></tr>
+        <tr><td>duplex &lt;full|half|auto&gt;</td><td>Set duplex mode</td></tr>
+        <tr><td>name "&lt;description&gt;"</td><td>Set interface description</td></tr>
+        <tr><td>default-vlan-id &lt;vlan&gt;</td><td>Set native/PVID VLAN</td></tr>
+        <tr><td>encapsulation dot1q</td><td>Enable 802.1Q tagging</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show interfaces gigabitEthernet &lt;port&gt;</td><td>Interface details</td></tr>
+        <tr><td>show interfaces gigabitEthernet status</td><td>Interface status table</td></tr>
+        <tr><td>show port statistics &lt;port&gt;</td><td>Port counters</td></tr>
+        <tr><td>clear port statistics &lt;port&gt;</td><td>Clear port counters</td></tr>
+      </table>
+    </div>
+
+    <!-- VLAN / I-SID -->
+    <div class="card v-vlan">
+      <div class="card-header">VLAN &amp; I-SID</div>
+      <table>
+        <tr class="section-row"><td colspan="2">VLAN Configuration</td></tr>
+        <tr><td>vlan create &lt;id&gt; type port-mstprstp 0</td><td>Create a VLAN (MSTP instance 0)</td></tr>
+        <tr><td>vlan create &lt;id&gt; type spbm-bvlan</td><td>Create SPB backbone VLAN (B-VID)</td></tr>
+        <tr><td>vlan name &lt;id&gt; "&lt;name&gt;"</td><td>Name a VLAN</td></tr>
+        <tr><td>vlan members add &lt;id&gt; &lt;port-list&gt;</td><td>Add ports to VLAN (untagged)</td></tr>
+        <tr><td>vlan members remove &lt;id&gt; &lt;port-list&gt;</td><td>Remove ports from VLAN</td></tr>
+        <tr><td>vlan ports &lt;port&gt; tagging tagAll</td><td>Tag all VLANs on port (trunk)</td></tr>
+        <tr><td>vlan ports &lt;port&gt; tagging untagPvidOnly</td><td>Untag PVID, tag others</td></tr>
+        <tr class="section-row"><td colspan="2">I-SID / Fabric Attach</td></tr>
+        <tr><td>vlan i-sid &lt;vlan-id&gt; &lt;i-sid&gt;</td><td>Bind I-SID to VLAN (L2 VSN)</td></tr>
+        <tr><td>no vlan i-sid &lt;vlan-id&gt;</td><td>Remove I-SID binding</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show vlan</td><td>VLAN summary</td></tr>
+        <tr><td>show vlan members &lt;id&gt;</td><td>VLAN port membership</td></tr>
+        <tr><td>show vlan i-sid</td><td>I-SID to VLAN bindings</td></tr>
+        <tr><td>show vlan advance</td><td>Advanced VLAN info</td></tr>
+      </table>
+    </div>
+
+    <!-- FABRIC / SPB / IS-IS -->
+    <div class="card v-fabric">
+      <div class="card-header">Fabric Connect (SPB / IS-IS)</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Global SPBM Config</td></tr>
+        <tr><td>router isis</td><td>Enter IS-IS router config mode</td></tr>
+        <tr><td>ip-source-address &lt;ip&gt;</td><td>Set IS-IS source IP (loopback)</td></tr>
+        <tr><td>system-id &lt;xx:xx:xx:xx:xx:xx&gt;</td><td>Set IS-IS system ID (MAC)</td></tr>
+        <tr><td>manual-area &lt;area-addr&gt;</td><td>Set IS-IS area (e.g. 00.0000)</td></tr>
+        <tr><td>is-type l1</td><td>Set IS-IS level (always L1 for SPB)</td></tr>
+        <tr><td>overload-on-startup &lt;seconds&gt;</td><td>Hold SPB during startup</td></tr>
+        <tr class="section-row"><td colspan="2">SPBM Instance</td></tr>
+        <tr><td>spbm &lt;id&gt;</td><td>Enter SPBM instance (usually 1)</td></tr>
+        <tr><td>b-vid &lt;vid1,vid2&gt; primary &lt;vid&gt;</td><td>Assign B-VIDs to SPBM instance</td></tr>
+        <tr><td>nick-name &lt;f.ff.ff&gt;</td><td>Set SPB nickname (unique per node)</td></tr>
+        <tr><td>multicast enable</td><td>Enable SPB multicast (TLV 144)</td></tr>
+        <tr class="section-row"><td colspan="2">Interface Fabric</td></tr>
+        <tr><td>isis enable</td><td>Enable IS-IS on interface</td></tr>
+        <tr><td>isis spbm l1-metric &lt;value&gt;</td><td>Set SPB link metric (default 10)</td></tr>
+        <tr><td>isis circuit-type l1</td><td>Set circuit type</td></tr>
+        <tr><td>isis hello-interval &lt;seconds&gt;</td><td>IS-IS hello interval</td></tr>
+        <tr><td>isis hello-multiplier &lt;value&gt;</td><td>Dead interval multiplier</td></tr>
+        <tr class="section-row"><td colspan="2">Show / Verify</td></tr>
+        <tr><td>show isis adjacency</td><td>IS-IS neighbor adjacencies</td></tr>
+        <tr><td>show isis lsdb</td><td>Link-state database</td></tr>
+        <tr><td>show isis interface</td><td>IS-IS interfaces</td></tr>
+        <tr><td>show isis spbm unicast-fib</td><td>SPB unicast forwarding table</td></tr>
+        <tr><td>show isis spbm multicast-fib</td><td>SPB multicast forwarding table</td></tr>
+        <tr><td>show spbm</td><td>SPBM global summary</td></tr>
+        <tr><td>show spbm b-vid</td><td>B-VID assignments</td></tr>
+        <tr><td>show spbm nick-name</td><td>All node nicknames (LSDB derived)</td></tr>
+        <tr><td>show isis spbm topology</td><td>SPB network topology</td></tr>
+      </table>
+    </div>
+
+    <!-- MLT / LACP -->
+    <div class="card v-mlt">
+      <div class="card-header">MLT &amp; LACP</div>
+      <table>
+        <tr class="section-row"><td colspan="2">MLT Configuration</td></tr>
+        <tr><td>mlt &lt;id&gt; create</td><td>Create MLT (Multi-Link Trunking)</td></tr>
+        <tr><td>mlt &lt;id&gt; add ports &lt;port-list&gt;</td><td>Add ports to MLT</td></tr>
+        <tr><td>mlt &lt;id&gt; remove ports &lt;port-list&gt;</td><td>Remove ports from MLT</td></tr>
+        <tr><td>mlt &lt;id&gt; name "&lt;name&gt;"</td><td>Name the MLT</td></tr>
+        <tr><td>no mlt &lt;id&gt;</td><td>Delete MLT</td></tr>
+        <tr class="section-row"><td colspan="2">LACP</td></tr>
+        <tr><td>mlt &lt;id&gt; lacp enable</td><td>Enable LACP on MLT</td></tr>
+        <tr><td>mlt &lt;id&gt; lacp key &lt;key&gt;</td><td>Set LACP key (must match partner)</td></tr>
+        <tr><td>lacp enable</td><td>Enable LACP on interface (port mode)</td></tr>
+        <tr><td>lacp key &lt;key&gt;</td><td>Set LACP key on interface</td></tr>
+        <tr><td>lacp timeout short</td><td>Set LACP fast PDU timer</td></tr>
+        <tr class="section-row"><td colspan="2">SMLT (Split MLT)</td></tr>
+        <tr><td>mlt &lt;id&gt; smlt enable</td><td>Enable SMLT on MLT</td></tr>
+        <tr><td>mlt &lt;id&gt; smlt id &lt;smlt-id&gt;</td><td>Assign SMLT ID</td></tr>
+        <tr><td>smlt peer-ip &lt;ip&gt; vrf &lt;vrf&gt;</td><td>Configure SMLT IST peer IP</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show mlt</td><td>MLT summary</td></tr>
+        <tr><td>show mlt &lt;id&gt;</td><td>Specific MLT detail</td></tr>
+        <tr><td>show lacp</td><td>LACP status</td></tr>
+        <tr><td>show smlt</td><td>SMLT status</td></tr>
+      </table>
+    </div>
+
+    <!-- VRF -->
+    <div class="card v-vrf">
+      <div class="card-header">VRF &amp; L3 VSN</div>
+      <table>
+        <tr class="section-row"><td colspan="2">VRF Configuration</td></tr>
+        <tr><td>ip vrf &lt;name&gt; vrfid &lt;id&gt;</td><td>Create VRF with VRF ID</td></tr>
+        <tr><td>no ip vrf &lt;name&gt;</td><td>Delete VRF</td></tr>
+        <tr><td>router vrf &lt;name&gt;</td><td>Enter VRF routing config</td></tr>
+        <tr class="section-row"><td colspan="2">L3 VSN (Fabric Layer 3)</td></tr>
+        <tr><td>ip-source-address &lt;ip&gt; vrf &lt;vrf&gt;</td><td>Set L3 VSN IPv4 source</td></tr>
+        <tr><td>ipv6-source-address &lt;ipv6&gt; vrf &lt;vrf&gt;</td><td>Set L3 VSN IPv6 source</td></tr>
+        <tr><td>redistribute direct</td><td>Redistribute directly connected routes</td></tr>
+        <tr><td>redistribute ospf</td><td>Redistribute OSPF routes into IS-IS</td></tr>
+        <tr><td>redistribute bgp</td><td>Redistribute BGP into IS-IS</td></tr>
+        <tr class="section-row"><td colspan="2">Interface VRF</td></tr>
+        <tr><td>interface vlan &lt;id&gt;</td><td>Enter VLAN interface (IRB)</td></tr>
+        <tr><td>vrf &lt;name&gt;</td><td>Assign interface to VRF</td></tr>
+        <tr><td>ip address &lt;ip&gt; &lt;mask&gt;</td><td>Set IRB IP address</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show ip vrf</td><td>VRF table</td></tr>
+        <tr><td>show ip vrf &lt;name&gt;</td><td>VRF detail</td></tr>
+        <tr><td>show ip route vrf &lt;name&gt;</td><td>Routing table for VRF</td></tr>
+      </table>
+    </div>
+
+    <!-- OSPF -->
+    <div class="card v-ospf">
+      <div class="card-header">OSPF</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Global Config</td></tr>
+        <tr><td>router ospf</td><td>Enter OSPF router config</td></tr>
+        <tr><td>router ospf vrf &lt;name&gt;</td><td>OSPF for specific VRF</td></tr>
+        <tr><td>router-id &lt;ip&gt;</td><td>Set OSPF router ID</td></tr>
+        <tr><td>as-boundary-router enable</td><td>Configure as ASBR</td></tr>
+        <tr><td>redistribute direct</td><td>Redistribute connected into OSPF</td></tr>
+        <tr><td>redistribute isis</td><td>Redistribute IS-IS into OSPF</td></tr>
+        <tr><td>redistribute bgp</td><td>Redistribute BGP into OSPF</td></tr>
+        <tr><td>default-metric &lt;cost&gt;</td><td>Set default redistribution metric</td></tr>
+        <tr class="section-row"><td colspan="2">Area</td></tr>
+        <tr><td>area &lt;area-id&gt;</td><td>Configure OSPF area</td></tr>
+        <tr><td>area &lt;id&gt; stub</td><td>Configure stub area</td></tr>
+        <tr><td>area &lt;id&gt; nssa</td><td>Configure NSSA</td></tr>
+        <tr class="section-row"><td colspan="2">Interface</td></tr>
+        <tr><td>ip ospf enable</td><td>Enable OSPF on interface</td></tr>
+        <tr><td>ip ospf area &lt;area-id&gt;</td><td>Assign interface to area</td></tr>
+        <tr><td>ip ospf cost &lt;cost&gt;</td><td>Set OSPF interface cost</td></tr>
+        <tr><td>ip ospf hello-interval &lt;seconds&gt;</td><td>OSPF hello interval</td></tr>
+        <tr><td>ip ospf dead-interval &lt;seconds&gt;</td><td>OSPF dead interval</td></tr>
+        <tr><td>ip ospf network &lt;type&gt;</td><td>Set network type (p2p, broadcast)</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show ip ospf</td><td>OSPF global status</td></tr>
+        <tr><td>show ip ospf neighbor</td><td>OSPF neighbor table</td></tr>
+        <tr><td>show ip ospf lsdb</td><td>OSPF link-state database</td></tr>
+        <tr><td>show ip ospf routes</td><td>OSPF route table</td></tr>
+        <tr><td>show ip ospf interface</td><td>OSPF interface info</td></tr>
+      </table>
+    </div>
+
+    <!-- BGP -->
+    <div class="card v-bgp">
+      <div class="card-header">BGP</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Global Config</td></tr>
+        <tr><td>router bgp</td><td>Enter BGP router config</td></tr>
+        <tr><td>router bgp vrf &lt;name&gt;</td><td>BGP for specific VRF</td></tr>
+        <tr><td>as &lt;asn&gt;</td><td>Set local AS number</td></tr>
+        <tr><td>router-id &lt;ip&gt;</td><td>Set BGP router ID</td></tr>
+        <tr><td>enable</td><td>Enable BGP globally</td></tr>
+        <tr class="section-row"><td colspan="2">Neighbors</td></tr>
+        <tr><td>neighbor &lt;ip&gt; remote-as &lt;asn&gt;</td><td>Define BGP neighbor</td></tr>
+        <tr><td>neighbor &lt;ip&gt; enable</td><td>Enable neighbor session</td></tr>
+        <tr><td>neighbor &lt;ip&gt; update-source &lt;src-ip&gt;</td><td>Set update source IP</td></tr>
+        <tr><td>neighbor &lt;ip&gt; password &lt;pass&gt;</td><td>BGP MD5 auth</td></tr>
+        <tr><td>neighbor &lt;ip&gt; in-route-map &lt;map-name&gt;</td><td>Apply inbound route map</td></tr>
+        <tr><td>neighbor &lt;ip&gt; out-route-map &lt;map-name&gt;</td><td>Apply outbound route map</td></tr>
+        <tr><td>neighbor &lt;ip&gt; ebgp-multihop &lt;ttl&gt;</td><td>Allow multihop eBGP</td></tr>
+        <tr class="section-row"><td colspan="2">Networks / Redistribution</td></tr>
+        <tr><td>network &lt;prefix&gt; &lt;mask&gt;</td><td>Advertise network into BGP</td></tr>
+        <tr><td>redistribute direct</td><td>Redistribute connected routes</td></tr>
+        <tr><td>redistribute ospf</td><td>Redistribute OSPF routes</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show ip bgp summary</td><td>BGP neighbor summary</td></tr>
+        <tr><td>show ip bgp route</td><td>BGP route table</td></tr>
+        <tr><td>show ip bgp neighbors &lt;ip&gt;</td><td>BGP neighbor detail</td></tr>
+        <tr><td>show ip bgp stats</td><td>BGP statistics</td></tr>
+      </table>
+    </div>
+
+    <!-- IP ROUTING -->
+    <div class="card v-ip">
+      <div class="card-header">IP Routing &amp; ARP</div>
+      <table>
+        <tr class="section-row"><td colspan="2">IP Routing</td></tr>
+        <tr><td>ip routing</td><td>Enable IP routing globally</td></tr>
+        <tr><td>ip route &lt;dest&gt; &lt;mask&gt; &lt;nexthop&gt;</td><td>Add static route</td></tr>
+        <tr><td>ip route &lt;dest&gt; &lt;mask&gt; &lt;nexthop&gt; preference &lt;n&gt;</td><td>Static route with admin distance</td></tr>
+        <tr><td>no ip route &lt;dest&gt; &lt;mask&gt;</td><td>Remove static route</td></tr>
+        <tr><td>ipv6 route &lt;prefix&gt; &lt;nexthop&gt;</td><td>IPv6 static route</td></tr>
+        <tr class="section-row"><td colspan="2">Interface IP</td></tr>
+        <tr><td>interface vlan &lt;id&gt;</td><td>Enter VLAN interface (SVI)</td></tr>
+        <tr><td>ip address &lt;ip&gt; &lt;mask&gt;</td><td>Set IP address on SVI</td></tr>
+        <tr><td>ip address &lt;ip&gt; &lt;mask&gt; secondary</td><td>Set secondary IP</td></tr>
+        <tr><td>no ip address</td><td>Remove IP address</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show ip route</td><td>IP routing table (global VRF)</td></tr>
+        <tr><td>show ip route vrf &lt;name&gt;</td><td>Routing table per VRF</td></tr>
+        <tr><td>show ip arp</td><td>ARP table</td></tr>
+        <tr><td>show ip arp vrf &lt;name&gt;</td><td>ARP table per VRF</td></tr>
+        <tr><td>show ip interface</td><td>IP interface summary</td></tr>
+        <tr><td>show ipv6 route</td><td>IPv6 route table</td></tr>
+        <tr><td>show ip route static</td><td>Static routes only</td></tr>
+      </table>
+    </div>
+
+    <!-- DIAGNOSTICS -->
+    <div class="card v-diag">
+      <div class="card-header">Diagnostics &amp; Troubleshooting</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Connectivity</td></tr>
+        <tr><td>ping &lt;ip&gt;</td><td>ICMP ping (global VRF)</td></tr>
+        <tr><td>ping &lt;ip&gt; vrf &lt;name&gt;</td><td>Ping from specific VRF</td></tr>
+        <tr><td>ping &lt;ip&gt; count &lt;n&gt; size &lt;bytes&gt;</td><td>Ping with count and size</td></tr>
+        <tr><td>traceroute &lt;ip&gt;</td><td>Traceroute (global VRF)</td></tr>
+        <tr><td>traceroute &lt;ip&gt; vrf &lt;name&gt;</td><td>Traceroute from VRF</td></tr>
+        <tr class="section-row"><td colspan="2">Fabric Path Trace</td></tr>
+        <tr><td>l2 traceroute mac &lt;smac&gt; &lt;dmac&gt; vlan &lt;id&gt;</td><td>SPB L2 path trace</td></tr>
+        <tr><td>show isis spbm nick-name &lt;nn&gt; detail</td><td>SPB node reachability detail</td></tr>
+        <tr><td>show isis spbm unicast-fib</td><td>Verify unicast FIB entries</td></tr>
+        <tr class="section-row"><td colspan="2">Logs &amp; Events</td></tr>
+        <tr><td>show log</td><td>System log (most recent)</td></tr>
+        <tr><td>show log tail</td><td>Show last 20 log lines</td></tr>
+        <tr><td>show log file</td><td>Full log file</td></tr>
+        <tr><td>clear log</td><td>Clear log buffer</td></tr>
+        <tr><td>show alarm</td><td>Show active alarms</td></tr>
+        <tr class="section-row"><td colspan="2">Port Diagnostics</td></tr>
+        <tr><td>show port statistics &lt;port&gt;</td><td>Detailed port counters</td></tr>
+        <tr><td>show port error &lt;port&gt;</td><td>Port error counters</td></tr>
+        <tr><td>show port utilization &lt;port&gt;</td><td>Port utilization</td></tr>
+        <tr><td>clear port statistics</td><td>Clear all port counters</td></tr>
+        <tr><td>show port statistics &lt;port&gt; diff</td><td>Delta counters since last poll</td></tr>
+      </table>
+    </div>
+
+    <!-- SECURITY / AAA -->
+    <div class="card v-sec">
+      <div class="card-header">Security &amp; AAA</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Local Users</td></tr>
+        <tr><td>username &lt;user&gt; password &lt;pass&gt;</td><td>Create local user</td></tr>
+        <tr><td>username &lt;user&gt; privilege rw</td><td>Set read-write privilege</td></tr>
+        <tr><td>username &lt;user&gt; privilege ro</td><td>Set read-only privilege</td></tr>
+        <tr><td>no username &lt;user&gt;</td><td>Delete user</td></tr>
+        <tr class="section-row"><td colspan="2">RADIUS / TACACS+</td></tr>
+        <tr><td>radius server host &lt;ip&gt;</td><td>Add RADIUS server</td></tr>
+        <tr><td>radius server host &lt;ip&gt; key &lt;key&gt;</td><td>Set RADIUS shared secret</td></tr>
+        <tr><td>radius server host &lt;ip&gt; port &lt;port&gt;</td><td>Set RADIUS UDP port</td></tr>
+        <tr><td>radius enable</td><td>Enable RADIUS authentication</td></tr>
+        <tr><td>tacacs server host &lt;ip&gt;</td><td>Add TACACS+ server</td></tr>
+        <tr><td>tacacs server key &lt;key&gt;</td><td>Set TACACS+ key</td></tr>
+        <tr><td>tacacs enable</td><td>Enable TACACS+ authentication</td></tr>
+        <tr class="section-row"><td colspan="2">SSH / Console</td></tr>
+        <tr><td>ssh enable</td><td>Enable SSH server</td></tr>
+        <tr><td>no telnet-server enable</td><td>Disable Telnet</td></tr>
+        <tr><td>crypto key generate rsa</td><td>Generate RSA SSH keys</td></tr>
+        <tr><td>banner motd "&lt;text&gt;"</td><td>Set MOTD banner</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show username</td><td>Local user accounts</td></tr>
+        <tr><td>show radius</td><td>RADIUS config status</td></tr>
+        <tr><td>show tacacs</td><td>TACACS+ config status</td></tr>
+        <tr><td>show ssh session</td><td>Active SSH sessions</td></tr>
+      </table>
+    </div>
+
+    <!-- MANAGEMENT -->
+    <div class="card v-mgmt">
+      <div class="card-header">Management &amp; Monitoring</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Management Interface</td></tr>
+        <tr><td>interface mgmtEthernet &lt;slot/port&gt;</td><td>Enter management port config</td></tr>
+        <tr><td>ip address &lt;ip&gt; &lt;mask&gt;</td><td>Set management IP</td></tr>
+        <tr><td>ip default-gateway &lt;gw&gt;</td><td>Set management default gateway</td></tr>
+        <tr class="section-row"><td colspan="2">NTP</td></tr>
+        <tr><td>ntp server &lt;ip&gt;</td><td>Add NTP server</td></tr>
+        <tr><td>ntp enable</td><td>Enable NTP</td></tr>
+        <tr><td>clock time-zone &lt;zone&gt; &lt;offset&gt;</td><td>Set timezone</td></tr>
+        <tr><td>show ntp</td><td>NTP status</td></tr>
+        <tr class="section-row"><td colspan="2">SNMP</td></tr>
+        <tr><td>snmp-server community &lt;string&gt; ro</td><td>Set read-only community</td></tr>
+        <tr><td>snmp-server community &lt;string&gt; rw</td><td>Set read-write community</td></tr>
+        <tr><td>snmp-server host &lt;ip&gt; &lt;community&gt;</td><td>Set SNMP trap destination</td></tr>
+        <tr><td>snmp-server v3 user &lt;user&gt;</td><td>Configure SNMPv3 user</td></tr>
+        <tr><td>show snmp-server</td><td>SNMP config</td></tr>
+        <tr class="section-row"><td colspan="2">Syslog</td></tr>
+        <tr><td>logging remote address &lt;ip&gt;</td><td>Remote syslog server</td></tr>
+        <tr><td>logging remote enable</td><td>Enable remote syslog</td></tr>
+        <tr><td>logging level &lt;facility&gt; &lt;severity&gt;</td><td>Set logging level</td></tr>
+        <tr class="section-row"><td colspan="2">LLDP</td></tr>
+        <tr><td>lldp enable</td><td>Enable LLDP globally</td></tr>
+        <tr><td>show lldp neighbor</td><td>LLDP neighbor table</td></tr>
+        <tr><td>show lldp neighbor &lt;port&gt;</td><td>LLDP detail for port</td></tr>
+      </table>
+    </div>
+
+  </div>
+  <p class="note">Extreme Networks VOSS &bull; VSP 4000 / 7200 / 8000 / 8600 series &bull; Commands may vary by platform and software release</p>
+</div><!-- /tab-voss -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TAB 2 — CISCO
+     ══════════════════════════════════════════════════════════ -->
+<div id="tab-cisco" class="tab-panel">
+  <div class="sheet-title">Cisco IOS / IOS-XE Command Reference</div>
+  <div class="sheet-subtitle">Catalyst / ISR / ASR &nbsp;|&nbsp; IOS &amp; IOS-XE &nbsp;|&nbsp; Switches &amp; Routers</div>
+  <div class="grid">
+
+    <!-- NAVIGATION -->
+    <div class="card c-nav">
+      <div class="card-header">Navigation &amp; Basics</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Exec Modes</td></tr>
+        <tr><td>enable</td><td>Enter privileged EXEC (#)</td></tr>
+        <tr><td>configure terminal</td><td>Enter global config mode</td></tr>
+        <tr><td>exit</td><td>Exit one level up</td></tr>
+        <tr><td>end</td><td>Return to privileged EXEC</td></tr>
+        <tr><td>do &lt;show-cmd&gt;</td><td>Run EXEC cmd from config mode</td></tr>
+        <tr class="section-row"><td colspan="2">System</td></tr>
+        <tr><td>show version</td><td>IOS version, uptime, hardware</td></tr>
+        <tr><td>show running-config</td><td>Active running config</td></tr>
+        <tr><td>show startup-config</td><td>Saved NVRAM config</td></tr>
+        <tr><td>copy running-config startup-config</td><td>Save config (write mem)</td></tr>
+        <tr><td>write memory</td><td>Save config (shorthand)</td></tr>
+        <tr><td>erase startup-config</td><td>Wipe saved config</td></tr>
+        <tr><td>reload</td><td>Reload device</td></tr>
+        <tr><td>show processes cpu sorted</td><td>CPU utilization by process</td></tr>
+        <tr><td>show processes memory sorted</td><td>Memory by process</td></tr>
+        <tr><td>hostname &lt;name&gt;</td><td>Set device hostname</td></tr>
+        <tr><td>terminal length 0</td><td>Disable --More-- paging</td></tr>
+      </table>
+    </div>
+
+    <!-- INTERFACES -->
+    <div class="card c-iface">
+      <div class="card-header">Interfaces</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Configuration</td></tr>
+        <tr><td>interface &lt;type&gt; &lt;slot/port&gt;</td><td>Enter interface config</td></tr>
+        <tr><td>interface range gi0/1 - 10</td><td>Configure multiple interfaces</td></tr>
+        <tr><td>no shutdown</td><td>Bring interface up</td></tr>
+        <tr><td>shutdown</td><td>Shut interface down</td></tr>
+        <tr><td>description &lt;text&gt;</td><td>Set interface description</td></tr>
+        <tr><td>speed &lt;10|100|1000|auto&gt;</td><td>Set interface speed</td></tr>
+        <tr><td>duplex &lt;full|half|auto&gt;</td><td>Set duplex</td></tr>
+        <tr><td>ip address &lt;ip&gt; &lt;mask&gt;</td><td>Set IP address</td></tr>
+        <tr><td>ip address dhcp</td><td>Get IP via DHCP</td></tr>
+        <tr><td>no ip address</td><td>Remove IP address</td></tr>
+        <tr><td>bandwidth &lt;kbps&gt;</td><td>Set logical bandwidth (for routing metrics)</td></tr>
+        <tr><td>mtu &lt;bytes&gt;</td><td>Set interface MTU</td></tr>
+        <tr class="section-row"><td colspan="2">EtherChannel (Port-Channel)</td></tr>
+        <tr><td>channel-group &lt;id&gt; mode active</td><td>LACP active mode</td></tr>
+        <tr><td>channel-group &lt;id&gt; mode on</td><td>Static EtherChannel (no LACP)</td></tr>
+        <tr><td>interface port-channel &lt;id&gt;</td><td>Configure port-channel interface</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show interfaces</td><td>All interface status and counters</td></tr>
+        <tr><td>show interfaces &lt;int&gt;</td><td>Specific interface detail</td></tr>
+        <tr><td>show interfaces status</td><td>Brief status table (switch)</td></tr>
+        <tr><td>show interfaces &lt;int&gt; counters</td><td>Interface counters</td></tr>
+        <tr><td>show etherchannel summary</td><td>Port-channel member summary</td></tr>
+        <tr><td>clear counters &lt;int&gt;</td><td>Reset interface counters</td></tr>
+      </table>
+    </div>
+
+    <!-- VLAN / TRUNKING -->
+    <div class="card c-vlan">
+      <div class="card-header">VLANs &amp; Trunking</div>
+      <table>
+        <tr class="section-row"><td colspan="2">VLAN Database</td></tr>
+        <tr><td>vlan &lt;id&gt;</td><td>Create VLAN (VLAN config mode)</td></tr>
+        <tr><td>name &lt;name&gt;</td><td>Name a VLAN</td></tr>
+        <tr><td>no vlan &lt;id&gt;</td><td>Delete VLAN</td></tr>
+        <tr><td>show vlan brief</td><td>VLAN summary with ports</td></tr>
+        <tr><td>show vlan id &lt;id&gt;</td><td>Specific VLAN detail</td></tr>
+        <tr class="section-row"><td colspan="2">Access Ports</td></tr>
+        <tr><td>switchport mode access</td><td>Set port to access mode</td></tr>
+        <tr><td>switchport access vlan &lt;id&gt;</td><td>Assign access VLAN</td></tr>
+        <tr><td>switchport nonegotiate</td><td>Disable DTP negotiation</td></tr>
+        <tr class="section-row"><td colspan="2">Trunk Ports</td></tr>
+        <tr><td>switchport mode trunk</td><td>Set port to trunk mode</td></tr>
+        <tr><td>switchport trunk encapsulation dot1q</td><td>Set 802.1Q encapsulation</td></tr>
+        <tr><td>switchport trunk native vlan &lt;id&gt;</td><td>Set native VLAN on trunk</td></tr>
+        <tr><td>switchport trunk allowed vlan &lt;list&gt;</td><td>Restrict VLANs on trunk</td></tr>
+        <tr><td>switchport trunk allowed vlan add &lt;id&gt;</td><td>Add VLAN to trunk allowed list</td></tr>
+        <tr><td>show interfaces trunk</td><td>Trunk interfaces summary</td></tr>
+        <tr class="section-row"><td colspan="2">VTP</td></tr>
+        <tr><td>vtp mode &lt;server|client|transparent&gt;</td><td>Set VTP mode</td></tr>
+        <tr><td>vtp domain &lt;name&gt;</td><td>Set VTP domain name</td></tr>
+        <tr><td>vtp version 2</td><td>Set VTP version</td></tr>
+        <tr><td>show vtp status</td><td>VTP status and revision</td></tr>
+      </table>
+    </div>
+
+    <!-- STP -->
+    <div class="card c-stp">
+      <div class="card-header">Spanning Tree (STP/RSTP/MSTP)</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Global Config</td></tr>
+        <tr><td>spanning-tree mode &lt;pvst|rapid-pvst|mst&gt;</td><td>Set STP mode</td></tr>
+        <tr><td>spanning-tree vlan &lt;id&gt; priority &lt;n&gt;</td><td>Set bridge priority (multiples of 4096)</td></tr>
+        <tr><td>spanning-tree vlan &lt;id&gt; root primary</td><td>Force root (sets priority to 24576)</td></tr>
+        <tr><td>spanning-tree vlan &lt;id&gt; root secondary</td><td>Set secondary root (28672)</td></tr>
+        <tr class="section-row"><td colspan="2">Interface STP</td></tr>
+        <tr><td>spanning-tree portfast</td><td>Enable PortFast on access port</td></tr>
+        <tr><td>spanning-tree portfast trunk</td><td>PortFast on trunk (use carefully)</td></tr>
+        <tr><td>spanning-tree bpduguard enable</td><td>Shutdown port on BPDU receive</td></tr>
+        <tr><td>spanning-tree bpdufilter enable</td><td>Drop BPDUs on port</td></tr>
+        <tr><td>spanning-tree guard root</td><td>Root guard on port</td></tr>
+        <tr><td>spanning-tree cost &lt;value&gt;</td><td>Set port path cost</td></tr>
+        <tr><td>spanning-tree port-priority &lt;n&gt;</td><td>Set port priority (0-240, multiples of 16)</td></tr>
+        <tr class="section-row"><td colspan="2">MSTP</td></tr>
+        <tr><td>spanning-tree mst configuration</td><td>Enter MST config mode</td></tr>
+        <tr><td>instance &lt;id&gt; vlan &lt;list&gt;</td><td>Map VLANs to MST instance</td></tr>
+        <tr><td>name &lt;name&gt;</td><td>Set MST region name</td></tr>
+        <tr><td>revision &lt;n&gt;</td><td>Set MST revision number</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show spanning-tree</td><td>STP status all VLANs</td></tr>
+        <tr><td>show spanning-tree vlan &lt;id&gt;</td><td>STP for specific VLAN</td></tr>
+        <tr><td>show spanning-tree summary</td><td>STP port count summary</td></tr>
+        <tr><td>show spanning-tree interface &lt;int&gt;</td><td>Per-port STP state</td></tr>
+      </table>
+    </div>
+
+    <!-- OSPF -->
+    <div class="card c-ospf">
+      <div class="card-header">OSPF</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Global Config</td></tr>
+        <tr><td>router ospf &lt;process-id&gt;</td><td>Start OSPF process</td></tr>
+        <tr><td>router-id &lt;ip&gt;</td><td>Set OSPF router ID</td></tr>
+        <tr><td>network &lt;net&gt; &lt;wildcard&gt; area &lt;id&gt;</td><td>Advertise network in area</td></tr>
+        <tr><td>passive-interface &lt;int&gt;</td><td>Suppress hellos on interface</td></tr>
+        <tr><td>passive-interface default</td><td>All interfaces passive by default</td></tr>
+        <tr><td>no passive-interface &lt;int&gt;</td><td>Re-enable OSPF hellos on interface</td></tr>
+        <tr><td>default-information originate</td><td>Advertise default route into OSPF</td></tr>
+        <tr><td>redistribute connected subnets</td><td>Redistribute connected routes</td></tr>
+        <tr><td>redistribute static subnets</td><td>Redistribute static routes</td></tr>
+        <tr><td>auto-cost reference-bandwidth &lt;Mbps&gt;</td><td>Set reference BW for cost calc</td></tr>
+        <tr class="section-row"><td colspan="2">Interface</td></tr>
+        <tr><td>ip ospf &lt;pid&gt; area &lt;id&gt;</td><td>Enable OSPF on interface (IOS-XE)</td></tr>
+        <tr><td>ip ospf cost &lt;n&gt;</td><td>Set OSPF cost on interface</td></tr>
+        <tr><td>ip ospf priority &lt;0-255&gt;</td><td>DR/BDR election priority</td></tr>
+        <tr><td>ip ospf hello-interval &lt;s&gt;</td><td>Hello interval</td></tr>
+        <tr><td>ip ospf dead-interval &lt;s&gt;</td><td>Dead interval</td></tr>
+        <tr><td>ip ospf network point-to-point</td><td>P2P type (no DR election)</td></tr>
+        <tr><td>ip ospf authentication message-digest</td><td>Enable MD5 auth</td></tr>
+        <tr><td>ip ospf message-digest-key 1 md5 &lt;key&gt;</td><td>Set MD5 auth key</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show ip ospf</td><td>OSPF process summary</td></tr>
+        <tr><td>show ip ospf neighbor</td><td>OSPF neighbor adjacency table</td></tr>
+        <tr><td>show ip ospf database</td><td>OSPF LSDB</td></tr>
+        <tr><td>show ip ospf interface</td><td>OSPF interface detail</td></tr>
+        <tr><td>show ip route ospf</td><td>OSPF-learned routes</td></tr>
+      </table>
+    </div>
+
+    <!-- BGP -->
+    <div class="card c-bgp">
+      <div class="card-header">BGP</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Global Config</td></tr>
+        <tr><td>router bgp &lt;asn&gt;</td><td>Start BGP process with local AS</td></tr>
+        <tr><td>bgp router-id &lt;ip&gt;</td><td>Set BGP router ID</td></tr>
+        <tr><td>bgp log-neighbor-changes</td><td>Log neighbor state changes</td></tr>
+        <tr><td>network &lt;prefix&gt; mask &lt;mask&gt;</td><td>Originate network into BGP</td></tr>
+        <tr><td>redistribute connected</td><td>Redistribute connected routes</td></tr>
+        <tr><td>redistribute ospf &lt;pid&gt; match internal</td><td>Redistribute OSPF into BGP</td></tr>
+        <tr class="section-row"><td colspan="2">Neighbors</td></tr>
+        <tr><td>neighbor &lt;ip&gt; remote-as &lt;asn&gt;</td><td>Define BGP neighbor</td></tr>
+        <tr><td>neighbor &lt;ip&gt; description &lt;text&gt;</td><td>Describe neighbor</td></tr>
+        <tr><td>neighbor &lt;ip&gt; update-source &lt;int&gt;</td><td>Set source interface for session</td></tr>
+        <tr><td>neighbor &lt;ip&gt; ebgp-multihop &lt;ttl&gt;</td><td>Allow multihop eBGP</td></tr>
+        <tr><td>neighbor &lt;ip&gt; password &lt;key&gt;</td><td>MD5 auth for neighbor</td></tr>
+        <tr><td>neighbor &lt;ip&gt; next-hop-self</td><td>Override next-hop for iBGP</td></tr>
+        <tr><td>neighbor &lt;ip&gt; route-map &lt;map&gt; in</td><td>Apply inbound route-map</td></tr>
+        <tr><td>neighbor &lt;ip&gt; route-map &lt;map&gt; out</td><td>Apply outbound route-map</td></tr>
+        <tr><td>neighbor &lt;ip&gt; prefix-list &lt;list&gt; in</td><td>Apply inbound prefix-list filter</td></tr>
+        <tr><td>neighbor &lt;ip&gt; default-originate</td><td>Advertise default route to neighbor</td></tr>
+        <tr><td>neighbor &lt;ip&gt; shutdown</td><td>Shut down neighbor (keep config)</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show ip bgp summary</td><td>BGP neighbor summary</td></tr>
+        <tr><td>show ip bgp</td><td>Full BGP table</td></tr>
+        <tr><td>show ip bgp neighbors &lt;ip&gt;</td><td>Neighbor detail</td></tr>
+        <tr><td>show ip bgp regexp &lt;expr&gt;</td><td>Filter table by AS-path regex</td></tr>
+        <tr><td>show ip route bgp</td><td>BGP-learned routes in RIB</td></tr>
+        <tr><td>clear ip bgp &lt;ip&gt; soft</td><td>Soft-reset BGP session</td></tr>
+      </table>
+    </div>
+
+    <!-- EIGRP -->
+    <div class="card c-eigrp">
+      <div class="card-header">EIGRP</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Classic EIGRP Config</td></tr>
+        <tr><td>router eigrp &lt;asn&gt;</td><td>Start EIGRP process</td></tr>
+        <tr><td>network &lt;net&gt; &lt;wildcard&gt;</td><td>Advertise network</td></tr>
+        <tr><td>eigrp router-id &lt;ip&gt;</td><td>Set EIGRP router ID</td></tr>
+        <tr><td>no auto-summary</td><td>Disable auto-summarization</td></tr>
+        <tr><td>passive-interface &lt;int&gt;</td><td>Suppress EIGRP on interface</td></tr>
+        <tr><td>redistribute connected</td><td>Redistribute connected routes</td></tr>
+        <tr><td>redistribute static</td><td>Redistribute static routes</td></tr>
+        <tr><td>default-metric &lt;bw delay rel load mtu&gt;</td><td>Set redistribution metric</td></tr>
+        <tr class="section-row"><td colspan="2">Named EIGRP (IOS-XE)</td></tr>
+        <tr><td>router eigrp &lt;name&gt;</td><td>Start named EIGRP</td></tr>
+        <tr><td>address-family ipv4 unicast autonomous-system &lt;asn&gt;</td><td>Enter AF config</td></tr>
+        <tr><td>network &lt;net&gt; &lt;wildcard&gt;</td><td>Advertise network (under AF)</td></tr>
+        <tr class="section-row"><td colspan="2">Interface Tuning</td></tr>
+        <tr><td>ip hello-interval eigrp &lt;asn&gt; &lt;s&gt;</td><td>EIGRP hello interval</td></tr>
+        <tr><td>ip hold-time eigrp &lt;asn&gt; &lt;s&gt;</td><td>EIGRP hold time</td></tr>
+        <tr><td>ip bandwidth-percent eigrp &lt;asn&gt; &lt;pct&gt;</td><td>Limit EIGRP bandwidth usage</td></tr>
+        <tr><td>ip summary-address eigrp &lt;asn&gt; &lt;net&gt; &lt;mask&gt;</td><td>Manual summarization</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show ip eigrp neighbors</td><td>EIGRP neighbor table</td></tr>
+        <tr><td>show ip eigrp topology</td><td>EIGRP topology table (DUAL)</td></tr>
+        <tr><td>show ip eigrp topology all-links</td><td>All paths including non-successor</td></tr>
+        <tr><td>show ip route eigrp</td><td>EIGRP routes in RIB</td></tr>
+        <tr><td>show ip eigrp traffic</td><td>EIGRP packet counters</td></tr>
+      </table>
+    </div>
+
+    <!-- IP ROUTING -->
+    <div class="card c-ip">
+      <div class="card-header">IP Routing &amp; Static Routes</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Routing</td></tr>
+        <tr><td>ip routing</td><td>Enable IP routing (Layer 3 switch)</td></tr>
+        <tr><td>ip route &lt;dest&gt; &lt;mask&gt; &lt;nexthop&gt;</td><td>Add static route</td></tr>
+        <tr><td>ip route &lt;dest&gt; &lt;mask&gt; &lt;int&gt; &lt;nexthop&gt;</td><td>Static route with exit interface</td></tr>
+        <tr><td>ip route 0.0.0.0 0.0.0.0 &lt;gw&gt;</td><td>Default route (quad-zero)</td></tr>
+        <tr><td>ip route &lt;dest&gt; &lt;mask&gt; &lt;nexthop&gt; &lt;ad&gt;</td><td>Static route with admin distance</td></tr>
+        <tr><td>no ip route &lt;dest&gt; &lt;mask&gt;</td><td>Remove static route</td></tr>
+        <tr><td>ipv6 route &lt;prefix/len&gt; &lt;nexthop&gt;</td><td>IPv6 static route</td></tr>
+        <tr class="section-row"><td colspan="2">HSRP / Gateway Redundancy</td></tr>
+        <tr><td>standby &lt;grp&gt; ip &lt;vip&gt;</td><td>Set HSRP virtual IP</td></tr>
+        <tr><td>standby &lt;grp&gt; priority &lt;n&gt;</td><td>Set HSRP priority (higher = active)</td></tr>
+        <tr><td>standby &lt;grp&gt; preempt</td><td>Preempt lower-priority active router</td></tr>
+        <tr><td>standby version 2</td><td>Use HSRPv2</td></tr>
+        <tr><td>show standby</td><td>HSRP group status</td></tr>
+        <tr><td>show standby brief</td><td>HSRP brief summary</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show ip route</td><td>Full routing table</td></tr>
+        <tr><td>show ip route &lt;prefix&gt;</td><td>Lookup specific prefix</td></tr>
+        <tr><td>show ip route summary</td><td>Routing table summary by protocol</td></tr>
+        <tr><td>show ip arp</td><td>ARP table</td></tr>
+        <tr><td>show ip interface brief</td><td>Interface IP and status table</td></tr>
+        <tr><td>show ipv6 route</td><td>IPv6 routing table</td></tr>
+      </table>
+    </div>
+
+    <!-- ACL -->
+    <div class="card c-acl">
+      <div class="card-header">ACLs</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Standard ACL (source IP only)</td></tr>
+        <tr><td>access-list &lt;1-99&gt; permit &lt;src&gt; &lt;wild&gt;</td><td>Permit standard ACL entry</td></tr>
+        <tr><td>access-list &lt;1-99&gt; deny &lt;src&gt;</td><td>Deny standard ACL entry</td></tr>
+        <tr><td>ip access-list standard &lt;name&gt;</td><td>Named standard ACL</td></tr>
+        <tr class="section-row"><td colspan="2">Extended ACL (src+dst+port)</td></tr>
+        <tr><td>access-list &lt;100-199&gt; permit ip &lt;src&gt; &lt;wild&gt; &lt;dst&gt; &lt;wild&gt;</td><td>Permit any IP extended ACL</td></tr>
+        <tr><td>access-list &lt;100-199&gt; permit tcp &lt;src&gt; &lt;wild&gt; &lt;dst&gt; &lt;wild&gt; eq &lt;port&gt;</td><td>Permit TCP to specific port</td></tr>
+        <tr><td>access-list &lt;100-199&gt; deny icmp any any</td><td>Block all ICMP</td></tr>
+        <tr><td>ip access-list extended &lt;name&gt;</td><td>Named extended ACL</td></tr>
+        <tr><td>permit tcp any any established</td><td>Permit return TCP traffic</td></tr>
+        <tr><td>10 permit ip host &lt;ip&gt; any</td><td>Numbered entry (named ACL)</td></tr>
+        <tr><td>no &lt;seq-num&gt;</td><td>Remove specific ACL entry by seq</td></tr>
+        <tr class="section-row"><td colspan="2">Applying ACLs</td></tr>
+        <tr><td>ip access-group &lt;acl&gt; in</td><td>Apply ACL inbound on interface</td></tr>
+        <tr><td>ip access-group &lt;acl&gt; out</td><td>Apply ACL outbound on interface</td></tr>
+        <tr><td>line vty 0 4</td><td>Enter VTY line config</td></tr>
+        <tr><td>access-class &lt;acl&gt; in</td><td>Apply ACL to VTY sessions</td></tr>
+        <tr class="section-row"><td colspan="2">Show</td></tr>
+        <tr><td>show access-lists</td><td>All ACLs with match counts</td></tr>
+        <tr><td>show access-lists &lt;name&gt;</td><td>Specific ACL detail</td></tr>
+        <tr><td>show ip interface &lt;int&gt;</td><td>Shows ACL applied to interface</td></tr>
+      </table>
+    </div>
+
+    <!-- NAT -->
+    <div class="card c-nat">
+      <div class="card-header">NAT</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Interface Roles</td></tr>
+        <tr><td>ip nat inside</td><td>Mark interface as NAT inside</td></tr>
+        <tr><td>ip nat outside</td><td>Mark interface as NAT outside</td></tr>
+        <tr class="section-row"><td colspan="2">Dynamic PAT (Overload)</td></tr>
+        <tr><td>ip nat pool &lt;name&gt; &lt;start&gt; &lt;end&gt; netmask &lt;mask&gt;</td><td>Define NAT address pool</td></tr>
+        <tr><td>ip nat inside source list &lt;acl&gt; pool &lt;name&gt; overload</td><td>PAT using pool</td></tr>
+        <tr><td>ip nat inside source list &lt;acl&gt; interface &lt;int&gt; overload</td><td>PAT using interface IP</td></tr>
+        <tr class="section-row"><td colspan="2">Static NAT</td></tr>
+        <tr><td>ip nat inside source static &lt;local-ip&gt; &lt;global-ip&gt;</td><td>One-to-one static NAT</td></tr>
+        <tr><td>ip nat inside source static tcp &lt;local-ip&gt; &lt;lport&gt; &lt;global-ip&gt; &lt;gport&gt;</td><td>Static port forwarding</td></tr>
+        <tr class="section-row"><td colspan="2">Show / Debug</td></tr>
+        <tr><td>show ip nat translations</td><td>Active NAT translation table</td></tr>
+        <tr><td>show ip nat translations verbose</td><td>NAT translations with timers</td></tr>
+        <tr><td>show ip nat statistics</td><td>NAT hit/miss counters</td></tr>
+        <tr><td>clear ip nat translation *</td><td>Clear all dynamic NAT entries</td></tr>
+        <tr><td>debug ip nat</td><td>NAT debug (use with caution)</td></tr>
+      </table>
+    </div>
+
+    <!-- SECURITY -->
+    <div class="card c-sec">
+      <div class="card-header">Security &amp; AAA</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Passwords</td></tr>
+        <tr><td>enable secret &lt;pass&gt;</td><td>Set encrypted enable password</td></tr>
+        <tr><td>service password-encryption</td><td>Encrypt type-7 passwords</td></tr>
+        <tr><td>username &lt;user&gt; secret &lt;pass&gt;</td><td>Create local user (SHA256)</td></tr>
+        <tr><td>username &lt;user&gt; privilege 15</td><td>Give user full privilege</td></tr>
+        <tr class="section-row"><td colspan="2">VTY / Console</td></tr>
+        <tr><td>line vty 0 15</td><td>Enter VTY line config (all 16)</td></tr>
+        <tr><td>login local</td><td>Use local user database</td></tr>
+        <tr><td>transport input ssh</td><td>Allow SSH only (no Telnet)</td></tr>
+        <tr><td>exec-timeout &lt;min&gt; &lt;sec&gt;</td><td>Session idle timeout</td></tr>
+        <tr><td>line console 0</td><td>Enter console line config</td></tr>
+        <tr class="section-row"><td colspan="2">SSH</td></tr>
+        <tr><td>crypto key generate rsa modulus 2048</td><td>Generate RSA keys (enables SSH)</td></tr>
+        <tr><td>ip ssh version 2</td><td>Force SSH version 2</td></tr>
+        <tr><td>ip ssh time-out &lt;seconds&gt;</td><td>SSH auth timeout</td></tr>
+        <tr><td>show ip ssh</td><td>SSH version and status</td></tr>
+        <tr><td>show ssh</td><td>Active SSH sessions</td></tr>
+        <tr class="section-row"><td colspan="2">RADIUS / TACACS+</td></tr>
+        <tr><td>aaa new-model</td><td>Enable AAA (required first)</td></tr>
+        <tr><td>radius server &lt;name&gt;</td><td>Define RADIUS server (IOS-XE)</td></tr>
+        <tr><td>address ipv4 &lt;ip&gt; auth-port 1812</td><td>Set RADIUS server address</td></tr>
+        <tr><td>key &lt;shared-secret&gt;</td><td>Set RADIUS shared key</td></tr>
+        <tr><td>aaa authentication login default group radius local</td><td>RADIUS login, fallback local</td></tr>
+        <tr><td>tacacs server &lt;name&gt;</td><td>Define TACACS+ server</td></tr>
+      </table>
+    </div>
+
+    <!-- MANAGEMENT -->
+    <div class="card c-mgmt">
+      <div class="card-header">Management &amp; Diagnostics</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Management</td></tr>
+        <tr><td>interface vlan 1</td><td>Management SVI (Layer 3 switch)</td></tr>
+        <tr><td>ip default-gateway &lt;gw&gt;</td><td>Default gateway (L2 switch)</td></tr>
+        <tr><td>ntp server &lt;ip&gt;</td><td>Set NTP server</td></tr>
+        <tr><td>clock timezone &lt;tz&gt; &lt;offset&gt;</td><td>Set timezone</td></tr>
+        <tr><td>snmp-server community &lt;str&gt; ro</td><td>SNMP read-only community</td></tr>
+        <tr><td>snmp-server community &lt;str&gt; rw</td><td>SNMP read-write community</td></tr>
+        <tr><td>snmp-server host &lt;ip&gt; &lt;community&gt;</td><td>SNMP trap destination</td></tr>
+        <tr><td>logging host &lt;ip&gt;</td><td>Remote syslog server</td></tr>
+        <tr><td>logging trap &lt;level&gt;</td><td>Set syslog severity level</td></tr>
+        <tr><td>banner motd # &lt;text&gt; #</td><td>Set MOTD banner</td></tr>
+        <tr class="section-row"><td colspan="2">Diagnostics</td></tr>
+        <tr><td>ping &lt;ip&gt;</td><td>ICMP ping</td></tr>
+        <tr><td>ping &lt;ip&gt; source &lt;int&gt;</td><td>Ping from specific interface</td></tr>
+        <tr><td>traceroute &lt;ip&gt;</td><td>Traceroute</td></tr>
+        <tr><td>show log</td><td>System log buffer</td></tr>
+        <tr><td>show cdp neighbors</td><td>CDP neighbor table</td></tr>
+        <tr><td>show cdp neighbors detail</td><td>CDP neighbor full detail</td></tr>
+        <tr><td>show lldp neighbors</td><td>LLDP neighbor table</td></tr>
+        <tr><td>show mac address-table</td><td>MAC address table (switch)</td></tr>
+        <tr><td>show mac address-table dynamic</td><td>Dynamically learned MACs</td></tr>
+        <tr><td>clear mac address-table dynamic</td><td>Flush MAC table</td></tr>
+        <tr><td>show inventory</td><td>Hardware inventory (SN, modules)</td></tr>
+        <tr><td>debug ip packet</td><td>Debug IP packets (use sparingly)</td></tr>
+        <tr><td>undebug all</td><td>Disable all debug output</td></tr>
+      </table>
+    </div>
+
+  </div>
+  <p class="note">Cisco IOS / IOS-XE &bull; Catalyst / ISR / ASR series &bull; Commands may vary by platform and software version</p>
+</div><!-- /tab-cisco -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TAB 3 — POWERSHELL
+     ══════════════════════════════════════════════════════════ -->
+<div id="tab-ps" class="tab-panel">
+  <div class="sheet-title">PowerShell Command Reference</div>
+  <div class="sheet-subtitle">PowerShell 5.1 &amp; PowerShell 7+ (Core) &nbsp;|&nbsp; Windows, macOS, Linux</div>
+  <div class="grid">
+
+    <!-- BASICS -->
+    <div class="card p-basic">
+      <div class="card-header">Basics &amp; Help</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Help System</td></tr>
+        <tr><td>Get-Help &lt;cmdlet&gt;</td><td>Show help for a cmdlet</td></tr>
+        <tr><td>Get-Help &lt;cmdlet&gt; -Examples</td><td>Show usage examples</td></tr>
+        <tr><td>Get-Help &lt;cmdlet&gt; -Full</td><td>Full help with all parameters</td></tr>
+        <tr><td>Get-Help *network*</td><td>Search help topics by keyword</td></tr>
+        <tr><td>Update-Help</td><td>Download latest help files</td></tr>
+        <tr><td>&lt;cmdlet&gt; -?</td><td>Quick parameter list</td></tr>
+        <tr class="section-row"><td colspan="2">Discovery</td></tr>
+        <tr><td>Get-Command</td><td>List all available commands</td></tr>
+        <tr><td>Get-Command -Verb Get</td><td>All cmdlets with Get verb</td></tr>
+        <tr><td>Get-Command -Noun *Process*</td><td>Cmdlets by noun keyword</td></tr>
+        <tr><td>Get-Module -ListAvailable</td><td>List all installed modules</td></tr>
+        <tr><td>Import-Module &lt;name&gt;</td><td>Load a module</td></tr>
+        <tr><td>Get-Alias &lt;alias&gt;</td><td>Resolve an alias to cmdlet</td></tr>
+        <tr><td>Get-Member</td><td>Show object properties and methods</td></tr>
+        <tr class="section-row"><td colspan="2">Execution Policy</td></tr>
+        <tr><td>Get-ExecutionPolicy</td><td>Show current execution policy</td></tr>
+        <tr><td>Set-ExecutionPolicy RemoteSigned</td><td>Allow local scripts</td></tr>
+        <tr><td>Set-ExecutionPolicy Bypass -Scope Process</td><td>Bypass policy for this session</td></tr>
+      </table>
+    </div>
+
+    <!-- VARIABLES -->
+    <div class="card p-vars">
+      <div class="card-header">Variables &amp; Data Types</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Variables</td></tr>
+        <tr><td>$name = "value"</td><td>Assign a string variable</td></tr>
+        <tr><td>$num = 42</td><td>Assign an integer</td></tr>
+        <tr><td>[int]$x = "5"</td><td>Type-constrained variable</td></tr>
+        <tr><td>$null</td><td>Null / empty value</td></tr>
+        <tr><td>$true / $false</td><td>Boolean literals</td></tr>
+        <tr><td>Get-Variable</td><td>List all variables in scope</td></tr>
+        <tr><td>Remove-Variable name</td><td>Delete a variable</td></tr>
+        <tr><td>Clear-Variable name</td><td>Set variable to $null</td></tr>
+        <tr class="section-row"><td colspan="2">Automatic Variables</td></tr>
+        <tr><td>$_  /  $PSItem</td><td>Current pipeline object</td></tr>
+        <tr><td>$?</td><td>Last command success (True/False)</td></tr>
+        <tr><td>$LASTEXITCODE</td><td>Last native process exit code</td></tr>
+        <tr><td>$Error[0]</td><td>Most recent error object</td></tr>
+        <tr><td>$PSVersionTable</td><td>PowerShell version info</td></tr>
+        <tr><td>$env:PATH</td><td>Access environment variable</td></tr>
+        <tr><td>$env:USERNAME</td><td>Current username</td></tr>
+        <tr><td>$HOME / $PSHome</td><td>User home / PS install dir</td></tr>
+        <tr class="section-row"><td colspan="2">Type Casting</td></tr>
+        <tr><td>[string]$x</td><td>Cast to string</td></tr>
+        <tr><td>[int]$x</td><td>Cast to integer</td></tr>
+        <tr><td>[bool]$x</td><td>Cast to boolean</td></tr>
+        <tr><td>[datetime]"2024-01-01"</td><td>Cast to DateTime object</td></tr>
+        <tr><td>$x.GetType()</td><td>Get variable's .NET type</td></tr>
+      </table>
+    </div>
+
+    <!-- OPERATORS -->
+    <div class="card p-ops">
+      <div class="card-header">Operators &amp; Comparisons</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Comparison Operators</td></tr>
+        <tr><td>-eq  /  -ne</td><td>Equal / not equal</td></tr>
+        <tr><td>-lt  /  -le</td><td>Less than / less or equal</td></tr>
+        <tr><td>-gt  /  -ge</td><td>Greater than / greater or equal</td></tr>
+        <tr><td>-like "pattern*"</td><td>Wildcard match (case-insensitive)</td></tr>
+        <tr><td>-notlike / -ilike / -clike</td><td>Not / case-insensitive / case-sensitive</td></tr>
+        <tr><td>-match "regex"</td><td>Regex match (populates $Matches)</td></tr>
+        <tr><td>-notmatch "regex"</td><td>Regex not match</td></tr>
+        <tr><td>-contains / -notcontains</td><td>Collection contains element</td></tr>
+        <tr><td>-in / -notin</td><td>Element in collection</td></tr>
+        <tr><td>-is [type] / -isnot [type]</td><td>Type check</td></tr>
+        <tr class="section-row"><td colspan="2">Logical Operators</td></tr>
+        <tr><td>-and  /  -or  /  -not</td><td>Logical AND / OR / NOT</td></tr>
+        <tr><td>-xor</td><td>Exclusive OR</td></tr>
+        <tr><td>!</td><td>Shorthand for -not</td></tr>
+        <tr class="section-row"><td colspan="2">Arithmetic &amp; Assignment</td></tr>
+        <tr><td>+  -  *  /  %</td><td>Add, subtract, multiply, divide, modulo</td></tr>
+        <tr><td>+=  -=  *=  /=</td><td>Compound assignment operators</td></tr>
+        <tr><td>++  --</td><td>Increment / decrement</td></tr>
+        <tr class="section-row"><td colspan="2">Special Operators</td></tr>
+        <tr><td>$a ?? $b</td><td>Null coalescing (PS 7+)</td></tr>
+        <tr><td>$a ??= $b</td><td>Null coalescing assignment (PS 7+)</td></tr>
+        <tr><td>$a -split ","</td><td>Split string into array</td></tr>
+        <tr><td>$a -join ","</td><td>Join array into string</td></tr>
+        <tr><td>-replace "old","new"</td><td>Regex replace</td></tr>
+      </table>
+    </div>
+
+    <!-- STRINGS -->
+    <div class="card p-strings">
+      <div class="card-header">Strings</div>
+      <table>
+        <tr class="section-row"><td colspan="2">String Creation</td></tr>
+        <tr><td>"Hello, $name"</td><td>Double quotes — variable expansion</td></tr>
+        <tr><td>'Hello, $name'</td><td>Single quotes — literal (no expansion)</td></tr>
+        <tr><td>@"...(newlines)..."@</td><td>Here-string (double, expands variables)</td></tr>
+        <tr><td>@'...(newlines)...'@</td><td>Here-string (single, literal)</td></tr>
+        <tr class="section-row"><td colspan="2">String Methods</td></tr>
+        <tr><td>$s.Length</td><td>String length</td></tr>
+        <tr><td>$s.ToUpper() / $s.ToLower()</td><td>Change case</td></tr>
+        <tr><td>$s.Trim() / $s.TrimStart() / $s.TrimEnd()</td><td>Remove whitespace</td></tr>
+        <tr><td>$s.Replace("a","b")</td><td>Simple string replace</td></tr>
+        <tr><td>$s.Split(",")</td><td>Split on delimiter</td></tr>
+        <tr><td>$s.Contains("word")</td><td>Check substring presence</td></tr>
+        <tr><td>$s.StartsWith("pre")</td><td>Check prefix</td></tr>
+        <tr><td>$s.EndsWith("suf")</td><td>Check suffix</td></tr>
+        <tr><td>$s.Substring(0, 5)</td><td>Extract substring (start, length)</td></tr>
+        <tr><td>$s.IndexOf("x")</td><td>Position of first occurrence</td></tr>
+        <tr><td>$s.PadLeft(10) / $s.PadRight(10)</td><td>Pad string to width</td></tr>
+        <tr class="section-row"><td colspan="2">Formatting</td></tr>
+        <tr><td>"{0} is {1}" -f $a, $b</td><td>Format string with -f operator</td></tr>
+        <tr><td>"{0:N2}" -f 3.14159</td><td>Format number (2 decimal places)</td></tr>
+        <tr><td>"{0:yyyy-MM-dd}" -f (Get-Date)</td><td>Format datetime</td></tr>
+        <tr><td>[string]::Join(",", $arr)</td><td>Join array with static method</td></tr>
+      </table>
+    </div>
+
+    <!-- ARRAYS -->
+    <div class="card p-arrays">
+      <div class="card-header">Arrays &amp; Collections</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Arrays</td></tr>
+        <tr><td>$arr = @(1, 2, 3)</td><td>Create array</td></tr>
+        <tr><td>$arr = 1..10</td><td>Range array (1 to 10)</td></tr>
+        <tr><td>$arr[0]</td><td>Access first element (0-indexed)</td></tr>
+        <tr><td>$arr[-1]</td><td>Access last element</td></tr>
+        <tr><td>$arr[1..3]</td><td>Slice elements 1 through 3</td></tr>
+        <tr><td>$arr.Count / $arr.Length</td><td>Array length</td></tr>
+        <tr><td>$arr += "new"</td><td>Append element (creates new array)</td></tr>
+        <tr><td>$arr -contains "val"</td><td>Check if array contains value</td></tr>
+        <tr><td>$arr | Sort-Object</td><td>Sort array elements</td></tr>
+        <tr><td>$arr | Sort-Object -Descending</td><td>Sort descending</td></tr>
+        <tr><td>$arr | Select-Object -Unique</td><td>Remove duplicates</td></tr>
+        <tr class="section-row"><td colspan="2">ArrayList (mutable)</td></tr>
+        <tr><td>$list = [System.Collections.ArrayList]@()</td><td>Create mutable list</td></tr>
+        <tr><td>$list.Add("item")</td><td>Add element (no array copy)</td></tr>
+        <tr><td>$list.Remove("item")</td><td>Remove element by value</td></tr>
+        <tr><td>$list.RemoveAt(0)</td><td>Remove element by index</td></tr>
+        <tr class="section-row"><td colspan="2">Generic List (PS 5+)</td></tr>
+        <tr><td>$list = [System.Collections.Generic.List[string]]::new()</td><td>Typed list</td></tr>
+        <tr><td>$list.Add("item")</td><td>Add typed element</td></tr>
+      </table>
+    </div>
+
+    <!-- HASHTABLES -->
+    <div class="card p-hash">
+      <div class="card-header">Hashtables &amp; Objects</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Hashtables</td></tr>
+        <tr><td>$h = @{ Key = "Val"; Num = 42 }</td><td>Create hashtable</td></tr>
+        <tr><td>$h["Key"] / $h.Key</td><td>Access value by key</td></tr>
+        <tr><td>$h["NewKey"] = "NewVal"</td><td>Add or update key</td></tr>
+        <tr><td>$h.Remove("Key")</td><td>Remove a key</td></tr>
+        <tr><td>$h.ContainsKey("Key")</td><td>Check if key exists</td></tr>
+        <tr><td>$h.Keys / $h.Values</td><td>All keys / all values</td></tr>
+        <tr><td>$h.Count</td><td>Number of key-value pairs</td></tr>
+        <tr><td>[ordered]@{ a=1; b=2 }</td><td>Ordered dictionary</td></tr>
+        <tr class="section-row"><td colspan="2">Custom Objects</td></tr>
+        <tr><td>[PSCustomObject]@{ Name="Alex"; Age=30 }</td><td>Create custom object</td></tr>
+        <tr><td>$obj.Name</td><td>Access property</td></tr>
+        <tr><td>$obj | Add-Member -Name "Role" -Value "Admin" -MemberType NoteProperty</td><td>Add property to object</td></tr>
+        <tr><td>$obj | Select-Object Name, Age</td><td>Select specific properties</td></tr>
+        <tr class="section-row"><td colspan="2">Splatting</td></tr>
+        <tr><td>$params = @{ Path = "C:\"; Force = $true }</td><td>Define parameter hashtable</td></tr>
+        <tr><td>Copy-Item @params</td><td>Splat params to cmdlet (@ not $)</td></tr>
+      </table>
+    </div>
+
+    <!-- CONTROL FLOW -->
+    <div class="card p-flow">
+      <div class="card-header">Control Flow</div>
+      <table>
+        <tr class="section-row"><td colspan="2">If / Else</td></tr>
+        <tr><td>if ($x -gt 5) { ... }</td><td>Basic if condition</td></tr>
+        <tr><td>elseif ($x -eq 5) { ... }</td><td>Else-if branch</td></tr>
+        <tr><td>else { ... }</td><td>Default else branch</td></tr>
+        <tr><td>$result = if ($x) { "yes" } else { "no" }</td><td>Inline if (ternary-style)</td></tr>
+        <tr><td>$x -gt 5 ? "yes" : "no"</td><td>Ternary operator (PS 7+)</td></tr>
+        <tr class="section-row"><td colspan="2">Switch</td></tr>
+        <tr><td>switch ($x) { 1 { ... } 2 { ... } default { ... } }</td><td>Switch statement</td></tr>
+        <tr><td>switch -Wildcard ($s) { "a*" { ... } }</td><td>Wildcard switch</td></tr>
+        <tr><td>switch -Regex ($s) { "^\d+$" { ... } }</td><td>Regex switch</td></tr>
+        <tr class="section-row"><td colspan="2">Loops</td></tr>
+        <tr><td>foreach ($item in $arr) { ... }</td><td>Foreach loop over collection</td></tr>
+        <tr><td>for ($i=0; $i -lt 10; $i++) { ... }</td><td>C-style for loop</td></tr>
+        <tr><td>while ($x -lt 10) { ... }</td><td>While loop</td></tr>
+        <tr><td>do { ... } while ($x -lt 10)</td><td>Do-while (runs at least once)</td></tr>
+        <tr><td>1..5 | ForEach-Object { ... }</td><td>Pipeline foreach</td></tr>
+        <tr class="section-row"><td colspan="2">Loop Control</td></tr>
+        <tr><td>break</td><td>Exit current loop</td></tr>
+        <tr><td>continue</td><td>Skip to next iteration</td></tr>
+        <tr><td>return &lt;value&gt;</td><td>Exit function / return value</td></tr>
+      </table>
+    </div>
+
+    <!-- FUNCTIONS -->
+    <div class="card p-funcs">
+      <div class="card-header">Functions &amp; Scripts</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Function Definition</td></tr>
+        <tr><td>function Get-Thing { ... }</td><td>Define a function</td></tr>
+        <tr><td>function Get-Thing($a, $b) { ... }</td><td>Function with parameters</td></tr>
+        <tr><td>param([string]$Name, [int]$Age = 0)</td><td>Typed params with default value</td></tr>
+        <tr><td>[CmdletBinding()]</td><td>Add advanced function support</td></tr>
+        <tr><td>[Parameter(Mandatory=$true)]</td><td>Mark parameter as required</td></tr>
+        <tr><td>[Parameter(ValueFromPipeline=$true)]</td><td>Accept pipeline input</td></tr>
+        <tr><td>[ValidateSet("A","B","C")]</td><td>Restrict param to set of values</td></tr>
+        <tr><td>[ValidateRange(1, 100)]</td><td>Restrict param to numeric range</td></tr>
+        <tr><td>return $result</td><td>Return a value from function</td></tr>
+        <tr><td>Write-Output $result</td><td>Send value to pipeline (preferred)</td></tr>
+        <tr class="section-row"><td colspan="2">Script Files</td></tr>
+        <tr><td>. .\script.ps1</td><td>Dot-source (runs in current scope)</td></tr>
+        <tr><td>&amp; ".\script.ps1"</td><td>Run script in child scope</td></tr>
+        <tr><td>$PSScriptRoot</td><td>Directory of current script</td></tr>
+        <tr><td>$args</td><td>Positional args passed to script</td></tr>
+        <tr class="section-row"><td colspan="2">Verbose / Debug Output</td></tr>
+        <tr><td>Write-Verbose "message"</td><td>Verbose output (shown with -Verbose)</td></tr>
+        <tr><td>Write-Debug "message"</td><td>Debug output (shown with -Debug)</td></tr>
+        <tr><td>Write-Warning "warning"</td><td>Write a warning message</td></tr>
+        <tr><td>Write-Error "error"</td><td>Write a non-terminating error</td></tr>
+        <tr><td>Write-Host "text" -ForegroundColor Green</td><td>Colored console output</td></tr>
+      </table>
+    </div>
+
+    <!-- FILE SYSTEM -->
+    <div class="card p-files">
+      <div class="card-header">File System</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Navigation</td></tr>
+        <tr><td>Get-Location / pwd</td><td>Current directory</td></tr>
+        <tr><td>Set-Location &lt;path&gt; / cd &lt;path&gt;</td><td>Change directory</td></tr>
+        <tr><td>Push-Location &lt;path&gt;</td><td>Save current dir and cd</td></tr>
+        <tr><td>Pop-Location</td><td>Return to saved directory</td></tr>
+        <tr class="section-row"><td colspan="2">Listing &amp; Info</td></tr>
+        <tr><td>Get-ChildItem / ls / dir</td><td>List directory contents</td></tr>
+        <tr><td>Get-ChildItem -Recurse -Filter "*.log"</td><td>Recursive search by name</td></tr>
+        <tr><td>Get-ChildItem -Recurse -Include "*.txt" | Select-String "error"</td><td>Search file contents</td></tr>
+        <tr><td>Get-Item &lt;path&gt;</td><td>Get file/dir object</td></tr>
+        <tr><td>Test-Path &lt;path&gt;</td><td>Check if path exists (True/False)</td></tr>
+        <tr class="section-row"><td colspan="2">Read / Write</td></tr>
+        <tr><td>Get-Content &lt;file&gt;</td><td>Read file as array of lines</td></tr>
+        <tr><td>Get-Content &lt;file&gt; -Raw</td><td>Read file as single string</td></tr>
+        <tr><td>Set-Content &lt;file&gt; "text"</td><td>Write (overwrite) file</td></tr>
+        <tr><td>Add-Content &lt;file&gt; "text"</td><td>Append to file</td></tr>
+        <tr><td>Out-File &lt;file&gt;</td><td>Redirect output to file</td></tr>
+        <tr><td>$data | ConvertTo-Json | Set-Content file.json</td><td>Write JSON file</td></tr>
+        <tr><td>Get-Content file.json | ConvertFrom-Json</td><td>Read JSON file</td></tr>
+        <tr><td>Import-Csv &lt;file&gt;</td><td>Read CSV as objects</td></tr>
+        <tr><td>Export-Csv &lt;file&gt; -NoTypeInformation</td><td>Write objects to CSV</td></tr>
+        <tr class="section-row"><td colspan="2">Copy / Move / Delete</td></tr>
+        <tr><td>Copy-Item &lt;src&gt; &lt;dst&gt;</td><td>Copy file or directory</td></tr>
+        <tr><td>Copy-Item &lt;src&gt; &lt;dst&gt; -Recurse</td><td>Copy directory recursively</td></tr>
+        <tr><td>Move-Item &lt;src&gt; &lt;dst&gt;</td><td>Move / rename item</td></tr>
+        <tr><td>Remove-Item &lt;path&gt;</td><td>Delete file</td></tr>
+        <tr><td>Remove-Item &lt;path&gt; -Recurse -Force</td><td>Delete directory recursively</td></tr>
+        <tr><td>New-Item &lt;path&gt; -ItemType File</td><td>Create new file</td></tr>
+        <tr><td>New-Item &lt;path&gt; -ItemType Directory</td><td>Create new directory</td></tr>
+      </table>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="card p-pipe">
+      <div class="card-header">Pipeline &amp; Filtering</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Core Pipeline Cmdlets</td></tr>
+        <tr><td>Where-Object { $_.Size -gt 1MB }</td><td>Filter objects by condition</td></tr>
+        <tr><td>Where-Object Name -like "svc*"</td><td>Simplified Where-Object (PS 3+)</td></tr>
+        <tr><td>Select-Object Name, Size</td><td>Select specific properties</td></tr>
+        <tr><td>Select-Object -First 10</td><td>Take first N objects</td></tr>
+        <tr><td>Select-Object -Last 5</td><td>Take last N objects</td></tr>
+        <tr><td>Select-Object -Skip 5</td><td>Skip first N objects</td></tr>
+        <tr><td>Select-Object -ExpandProperty Name</td><td>Extract scalar from property</td></tr>
+        <tr><td>ForEach-Object { $_.Name.ToUpper() }</td><td>Transform each object</td></tr>
+        <tr><td>Sort-Object &lt;property&gt;</td><td>Sort by property ascending</td></tr>
+        <tr><td>Sort-Object &lt;property&gt; -Descending</td><td>Sort descending</td></tr>
+        <tr><td>Group-Object &lt;property&gt;</td><td>Group objects by property</td></tr>
+        <tr><td>Measure-Object -Property Size -Sum</td><td>Aggregate numeric property</td></tr>
+        <tr><td>Tee-Object -FilePath log.txt</td><td>Fork pipeline to file and stdout</td></tr>
+        <tr class="section-row"><td colspan="2">Output Formatting</td></tr>
+        <tr><td>Format-Table -AutoSize</td><td>Tabular display, fit columns</td></tr>
+        <tr><td>Format-List</td><td>List format (one property per line)</td></tr>
+        <tr><td>Format-Wide</td><td>Wide multi-column format</td></tr>
+        <tr><td>Out-GridView</td><td>Interactive GUI table (Windows)</td></tr>
+        <tr><td>Out-String</td><td>Convert output to string</td></tr>
+        <tr class="section-row"><td colspan="2">Useful System Cmdlets</td></tr>
+        <tr><td>Get-Process</td><td>List running processes</td></tr>
+        <tr><td>Stop-Process -Name "notepad"</td><td>Kill process by name</td></tr>
+        <tr><td>Get-Service</td><td>List Windows services</td></tr>
+        <tr><td>Start-Service / Stop-Service / Restart-Service</td><td>Control a service</td></tr>
+        <tr><td>Get-EventLog -LogName System -Newest 50</td><td>Recent System event log (PS 5.1)</td></tr>
+        <tr><td>Get-WinEvent -LogName System -MaxEvents 50</td><td>Recent events (Windows only)</td></tr>
+      </table>
+    </div>
+
+    <!-- ERROR HANDLING -->
+    <div class="card p-error">
+      <div class="card-header">Error Handling</div>
+      <table>
+        <tr class="section-row"><td colspan="2">Error Preferences</td></tr>
+        <tr><td>$ErrorActionPreference = "Stop"</td><td>All errors become terminating</td></tr>
+        <tr><td>$ErrorActionPreference = "SilentlyContinue"</td><td>Suppress errors</td></tr>
+        <tr><td>-ErrorAction Stop</td><td>Per-cmdlet error action override</td></tr>
+        <tr><td>-ErrorAction SilentlyContinue</td><td>Suppress errors for this cmdlet</td></tr>
+        <tr><td>-ErrorVariable ev</td><td>Capture errors to $ev variable</td></tr>
+        <tr class="section-row"><td colspan="2">Try / Catch / Finally</td></tr>
+        <tr><td>try { ... } catch { ... }</td><td>Catch terminating errors</td></tr>
+        <tr><td>catch [System.IO.FileNotFoundException] { ... }</td><td>Catch specific exception type</td></tr>
+        <tr><td>catch { $_.Exception.Message }</td><td>Access error message in catch</td></tr>
+        <tr><td>finally { ... }</td><td>Always runs (cleanup)</td></tr>
+        <tr class="section-row"><td colspan="2">Throwing Errors</td></tr>
+        <tr><td>throw "Error message"</td><td>Throw a terminating error</td></tr>
+        <tr><td>throw [System.ArgumentException]"Bad input"</td><td>Throw typed exception</td></tr>
+        <tr><td>Write-Error "message"</td><td>Non-terminating error</td></tr>
+        <tr class="section-row"><td colspan="2">Inspection</td></tr>
+        <tr><td>$Error[0]</td><td>Most recent error</td></tr>
+        <tr><td>$Error[0].Exception.Message</td><td>Error message text</td></tr>
+        <tr><td>$Error[0].ScriptStackTrace</td><td>Error stack trace</td></tr>
+        <tr><td>$Error.Clear()</td><td>Clear error list</td></tr>
+        <tr><td>Get-Error</td><td>Detailed error info (PS 7+)</td></tr>
+      </table>
+    </div>
+
+    <!-- REMOTING -->
+    <div class="card p-remote">
+      <div class="card-header">Remoting &amp; Jobs</div>
+      <table>
+        <tr class="section-row"><td colspan="2">PS Remoting (WinRM)</td></tr>
+        <tr><td>Enable-PSRemoting -Force</td><td>Enable PS remoting on local machine</td></tr>
+        <tr><td>Enter-PSSession -ComputerName &lt;host&gt;</td><td>Interactive remote session</td></tr>
+        <tr><td>Exit-PSSession</td><td>Exit interactive remote session</td></tr>
+        <tr><td>Invoke-Command -ComputerName &lt;host&gt; -ScriptBlock { ... }</td><td>Run command on remote host</td></tr>
+        <tr><td>Invoke-Command -ComputerName host1,host2 -ScriptBlock { ... }</td><td>Run on multiple hosts</td></tr>
+        <tr><td>$s = New-PSSession -ComputerName &lt;host&gt;</td><td>Create persistent session</td></tr>
+        <tr><td>Invoke-Command -Session $s -ScriptBlock { ... }</td><td>Reuse persistent session</td></tr>
+        <tr><td>Remove-PSSession $s</td><td>Close persistent session</td></tr>
+        <tr><td>Get-PSSession</td><td>List active PS sessions</td></tr>
+        <tr class="section-row"><td colspan="2">SSH Remoting (PS 7+ / Linux)</td></tr>
+        <tr><td>Enter-PSSession -HostName &lt;host&gt; -UserName &lt;user&gt;</td><td>SSH-based remote session</td></tr>
+        <tr><td>Invoke-Command -HostName &lt;host&gt; -UserName &lt;user&gt; -ScriptBlock { ... }</td><td>SSH remote command</td></tr>
+        <tr class="section-row"><td colspan="2">Background Jobs</td></tr>
+        <tr><td>Start-Job -ScriptBlock { ... }</td><td>Start background job</td></tr>
+        <tr><td>Get-Job</td><td>List all jobs and their state</td></tr>
+        <tr><td>Receive-Job &lt;id&gt;</td><td>Get job output</td></tr>
+        <tr><td>Wait-Job &lt;id&gt;</td><td>Block until job completes</td></tr>
+        <tr><td>Remove-Job &lt;id&gt;</td><td>Clean up completed job</td></tr>
+        <tr><td>Stop-Job &lt;id&gt;</td><td>Terminate a running job</td></tr>
+        <tr class="section-row"><td colspan="2">Thread Jobs (PS 7+ built-in)</td></tr>
+        <tr><td>Start-ThreadJob -ScriptBlock { ... }</td><td>Lightweight thread job (PS 5.1/6: Install-Module ThreadJob first)</td></tr>
+        <tr><td>Get-Job | Wait-Job | Receive-Job</td><td>Wait and collect all job results</td></tr>
+      </table>
+    </div>
+
+  </div>
+  <p class="note">PowerShell 5.1 (Windows) &amp; PowerShell 7+ (cross-platform) &bull; Some cmdlets require specific modules or Windows only</p>
+</div><!-- /tab-ps -->
+
+</body>
+</html>
